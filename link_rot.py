@@ -14,6 +14,7 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from difflib import get_close_matches
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -142,9 +143,13 @@ class Checker:
             key = target.resolve()
             if key not in self._anchors:
                 self._anchors[key] = anchors(key.read_text("utf-8", errors="replace"))
-            want = unquote(fragment).lower()
-            if want not in self._anchors[key] and not re.fullmatch(r"l\d+(-l\d+)?", want):
-                return f'no heading "#{unquote(fragment)}"'
+            decoded = unquote(fragment)
+            want = decoded.lower()
+            known = self._anchors[key]
+            if want not in known and not re.fullmatch(r"l\d+(-l\d+)?", want):
+                reason = f'no heading "#{decoded}"'
+                close = get_close_matches(want, sorted(known), n=1, cutoff=0.75)
+                return f'{reason}; did you mean "#{close[0]}"?' if close else reason
         return None
 
 

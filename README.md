@@ -13,13 +13,14 @@ link-rot --web      # web links too
 
 ```
 README.md:14: docs/Setup.md  (the name is "setup.md"; this breaks on Linux and GitHub)
-README.md:52: #instalation  (no heading "#instalation")
+README.md:52: #instalation  (no heading "#instalation"; did you mean "#installation"?)
 docs/api.md:9: https://example.com/old  (HTTP 404)
 38 links checked, 3 broken
 ```
 
 - Links to files, images, headings in the same or another file, `[text][name]` references and HTML tags
 - Headings are matched the way GitHub makes them, including repeated headings and non-English letters
+- A missing Markdown heading gets a suggestion when its target file has a similar anchor
 - Notices wrong upper and lower case, which works on Windows and macOS and then fails on GitHub
 - Skips code blocks, so your examples are left alone
 - **Few false alarms on the web:** only 404, 410, server errors and dead addresses count. Sites that refuse robots (403, 429) are not reported

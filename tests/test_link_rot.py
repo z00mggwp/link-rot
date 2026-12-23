@@ -54,6 +54,23 @@ class Checking(unittest.TestCase):
     def test_wrong_case(self):
         self.assertIn("docs/guide.md", self.why("[x](docs/guide.md)"))
 
+    def test_suggests_close_headings_from_the_link_target(self):
+        (self.root / "docs/Guide.md").write_text("## Installation\n## Installation\n", "utf-8")
+        bad = self.why(
+            "## Configuration\n"
+            "[local](#configuraton) [guide](docs/Guide.md#instalation) "
+            "[second](docs/Guide.md#installation-1) [far](docs/Guide.md#zebra) "
+            "[wrong file](docs/Guide.md#configuraton) [missing](nope.md#instalation) "
+            "[line](docs/Guide.md#L42)"
+        )
+        self.assertEqual(bad, {
+            "#configuraton": 'no heading "#configuraton"; did you mean "#configuration"?',
+            "docs/Guide.md#instalation": 'no heading "#instalation"; did you mean "#installation"?',
+            "docs/Guide.md#zebra": 'no heading "#zebra"',
+            "docs/Guide.md#configuraton": 'no heading "#configuraton"',
+            "nope.md#instalation": "file not found",
+        })
+
     def test_web(self):
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):
